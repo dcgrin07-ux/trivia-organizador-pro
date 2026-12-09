@@ -363,6 +363,28 @@
         #projector-view table { border-radius:16px; overflow:hidden; }
         #projector-view th { background:#132c4b; color:#7dd3fc; }
         #projector-view td { font-size:clamp(1rem,2vw,1.8rem); }
+        /* En escritorio, comprimimos y distribuimos las columnas para mostrar cada tabla completa. */
+        @media (min-width: 701px) {
+            .grid-container { grid-template-columns: minmax(240px, min(28vw, 320px)) minmax(0, 1fr); }
+            .grid-container > * { min-width: 0; }
+            .table-responsive { min-width: 0; overflow-x: hidden; }
+            #matrix-table { table-layout: fixed; }
+            #matrix-table .team-row-header { width: 118px; min-width: 0; max-width: 118px; padding-left: 8px; padding-right: 6px; overflow-wrap: anywhere; }
+            #matrix-table th:not(.team-row-header), #matrix-table td:not(.team-row-header) { min-width: 0; padding: 8px 2px; font-size: clamp(.7rem, .82vw, .9rem); }
+            #matrix-table .cell-interactive { min-width: 0; font-size: clamp(.76rem, .95vw, 1rem); }
+            #matrix-table .machete-cell-container { min-width: 0; }
+            #matrix-table .ans-machete-input { min-width: 0; padding: 5px 1px; font-size: clamp(.62rem, .72vw, .78rem); }
+            #leaderboard-card table { table-layout: fixed; }
+            #leaderboard-card th, #leaderboard-card td { padding: 8px 3px; font-size: clamp(.66rem, .78vw, .88rem); overflow-wrap: anywhere; }
+            #leaderboard-card th:nth-child(1), #leaderboard-card td:nth-child(1) { width: 7%; }
+            #leaderboard-card th:nth-child(2), #leaderboard-card td:nth-child(2) { width: 6%; }
+            #leaderboard-card th:nth-child(3), #leaderboard-card td:nth-child(3) { width: 19%; }
+            #leaderboard-card th:nth-child(n+4):nth-child(-n+10), #leaderboard-card td:nth-child(n+4):nth-child(-n+10) { width: 6.2%; }
+            #leaderboard-card th:nth-child(11), #leaderboard-card td:nth-child(11) { width: 24.6%; }
+            #projector-view { overflow-x: hidden; }
+            #projector-view table { table-layout: fixed; }
+            #projector-view th, #projector-view td { overflow-wrap: anywhere; }
+        }
         @media(max-width:700px) { body { padding-left:12px;padding-right:12px; } header { align-items:flex-start; padding:20px; } header h1 { font-size:1.55rem; } .actions-menu { width:100%; justify-content:stretch; } .actions-menu button { flex:1 1 45%; padding:10px 12px; font-size:.9rem; } .card { padding:16px; } .projector-header h1 { font-size:1.6rem!important; } #projector-view th,#projector-view td { padding:10px 6px; } #projector-view th { font-size:.78rem; } }
 
     </style>
