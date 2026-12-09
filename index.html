@@ -1,0 +1,1137 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#071a33">
+    <meta name="description" content="Organizá tu trivia, equipos y puntajes. Funciona sin conexión y se puede instalar en tu dispositivo.">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>Puntajes Trivia - Pro Fijo</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --text-muted: #666666;
+            --border-color: #dddddd;
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --danger-hover: #dc2626;
+            --warning-color: #f59e0b;
+            --accent-color: #3b82f6;
+            --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --primary-color: #6366f1;
+            --primary-hover: #4f46e5;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 20px;
+            padding-bottom: 60px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        h1, h2, h3 { font-weight: 700; }
+
+        .actions-menu {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button, .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            touch-action: manipulation;
+        }
+
+        button:active { transform: scale(0.98); }
+
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+        .btn-danger { background-color: var(--danger-color); color: white; }
+        .btn-danger:hover { background-color: var(--danger-hover); }
+        .btn-success { background-color: var(--success-color); color: white; }
+        .btn-warning { background-color: var(--warning-color); color: white; }
+        .btn-secondary { background-color: var(--border-color); color: var(--text-color); }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        @media (min-width: 1024px) {
+            .grid-container { grid-template-columns: 350px 1fr; }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; }
+
+        input[type="text"], textarea, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+
+        .round-selector {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .round-tab {
+            padding: 12px 18px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            white-space: nowrap;
+            font-weight: bold;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .round-tab.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.4);
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            background-color: var(--card-bg);
+        }
+
+        th, td {
+            padding: 12px 10px;
+            border: 1px solid var(--border-color);
+            font-size: 0.95rem;
+        }
+
+        th {
+            background-color: var(--bg-color);
+            font-weight: 700;
+        }
+
+        .team-row-header {
+            text-align: left;
+            font-weight: 600;
+            min-width: 160px;
+            position: sticky;
+            left: 0;
+            background-color: var(--card-bg);
+            z-index: 2;
+        }
+
+        .cell-interactive {
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+            user-select: none;
+            transition: all 0.15s;
+            min-width: 60px;
+        }
+
+        .cell-interactive:hover { filter: brightness(0.9); }
+
+        .cell-0 { background-color: rgba(239, 68, 68, 0.15); color: var(--danger-color); }
+        .cell-1 { background-color: rgba(16, 185, 129, 0.15); color: var(--success-color); }
+        .cell-5 { background-color: rgba(59, 130, 246, 0.15); color: var(--accent-color); }
+        .cell-10 { background-color: rgba(16, 185, 129, 0.25); color: var(--success-color); font-weight: 800; }
+        .cell-neg10 { background-color: rgba(239, 68, 68, 0.35); color: #b91c1c; font-weight: 800; }
+
+        .total-cell {
+            font-weight: 700;
+            background-color: var(--bg-color);
+            min-width: 60px;
+        }
+
+        .rank-1 { background-color: rgba(254, 240, 138, 0.25) !important; font-weight: bold; }
+        .rank-2 { background-color: rgba(226, 232, 240, 0.3) !important; font-weight: bold; }
+        .rank-3 { background-color: rgba(254, 215, 170, 0.25) !important; font-weight: bold; }
+        .tie-warning { border-left: 5px solid var(--warning-color) !important; }
+
+        .search-box { margin-bottom: 15px; position: relative; }
+        .team-manage-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+            gap: 10px;
+        }
+
+        .team-manage-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+
+        /* DISEÑO MEJORADO PARA EL MACHETE (EVITA QUE SE CORTE EL TEXTO LARGO) */
+        .machete-cell-container {
+            position: relative;
+            width: 100%;
+            min-width: 65px;
+        }
+
+        .ans-machete-input {
+            width: 100%;
+            padding: 6px 4px;
+            font-size: 0.8rem;
+            border: 1px dashed var(--primary-color);
+            border-radius: 6px;
+            text-align: center;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* Efecto Lupa: Se expande al tocarlo para escribir cómodo */
+        .ans-machete-input:focus {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            z-index: 999;
+            white-space: normal;
+            overflow: visible;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+            border: 2px solid var(--primary-color);
+            background-color: var(--card-bg);
+        }
+
+        .btn-multiplier {
+            display: block;
+            margin: 4px auto 0 auto;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            border-radius: 4px;
+            cursor: pointer;
+            user-select: none;
+            border: 1px solid var(--border-color);
+        }
+        .mult-1 { background-color: var(--bg-color); color: var(--text-muted); }
+        .mult-2 { background-color: var(--warning-color); color: #000; animation: pulse 1.5s infinite; }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        #projector-view {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #050b14;
+            color: #ffffff;
+            z-index: 9999;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        #projector-view table {
+            background-color: #0b1329;
+            color: white;
+            font-size: 1.8rem;
+            border: 2px solid #1e293b;
+        }
+
+        #projector-view th, #projector-view td { padding: 20px; border: 2px solid #1e293b; }
+        #projector-view th { background-color: #1c2541; color: #38bdf8; }
+        #projector-view tr:nth-child(even) { background-color: #111c38; }
+
+        .projector-controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; margin:0 0 24px; }
+        #projector-progress { min-width:230px; text-align:center; color:#cbd5e1; font-size:1.2rem; font-weight:600; }
+        #projector-view .projector-controls button:disabled { opacity:.45; cursor:not-allowed; }
+
+        .projector-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .stat-card {
+            background-color: var(--bg-color);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-val { font-size: 1.5rem; font-weight: 700; color: var(--primary-color); }
+        #import-input { display: none; }
+
+        /* Identidad visual renovada */
+        :root { --bg-color:#f3f6fb; --card-bg:#fff; --text-color:#15243b; --text-muted:#64748b; --border-color:#e1e8f2; --primary-color:#2563eb; --primary-hover:#1d4ed8; --success-color:#0f9f78; --accent-color:#0ea5e9; --font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+        [data-theme="dark"] { --bg-color:#071426; --card-bg:#102139; --text-color:#edf5ff; --text-muted:#9eb0c8; --border-color:#233a57; --primary-color:#60a5fa; --primary-hover:#3b82f6; }
+        body { background:radial-gradient(ellipse at top left,rgba(14,165,233,.10),transparent 42%),var(--bg-color); padding:max(16px,env(safe-area-inset-top)) 20px max(48px,env(safe-area-inset-bottom)); }
+        header { background:linear-gradient(120deg,#071a33,#123e70 68%,#155e8a); color:#fff; border:0; border-radius:22px; padding:24px 26px; box-shadow:0 14px 34px rgba(6,30,58,.18); }
+        header p { color:#c9ddf5!important; margin-top:6px; }
+        .actions-menu { justify-content:flex-end; }
+        button,.btn { border-radius:12px; box-shadow:0 2px 5px rgba(15,23,42,.08); }
+        .btn-primary { background:linear-gradient(135deg,#2563eb,#0ea5e9); }
+        .btn-success { background:linear-gradient(135deg,#059669,#10b981); }
+        .btn-warning { background:linear-gradient(135deg,#fbbf24,#f59e0b); color:#172033; }
+        .card { border-radius:18px; box-shadow:0 10px 30px rgba(15,35,65,.07); padding:24px; }
+        .card h2 { letter-spacing:-.025em; }
+        input[type="text"],textarea,select,input[type="number"] { border-radius:10px; }
+        .round-tab { border-radius:999px; padding:10px 17px; }
+        .round-tab.active { box-shadow:0 5px 14px rgba(37,99,235,.26); }
+        .table-responsive { border-radius:14px; }
+        th { color:#284361; }
+        [data-theme="dark"] th { color:#dceaff; }
+        #projector-view { background:radial-gradient(ellipse at 50% -20%,#163e69,#071426 60%); padding:clamp(16px,3vw,40px); }
+        #projector-view table { border-radius:16px; overflow:hidden; }
+        #projector-view th { background:#132c4b; color:#7dd3fc; }
+        #projector-view td { font-size:clamp(1rem,2vw,1.8rem); }
+        @media(max-width:700px) { body { padding-left:12px;padding-right:12px; } header { align-items:flex-start; padding:20px; } header h1 { font-size:1.55rem; } .actions-menu { width:100%; justify-content:stretch; } .actions-menu button { flex:1 1 45%; padding:10px 12px; font-size:.9rem; } .card { padding:16px; } .projector-header h1 { font-size:1.6rem!important; } #projector-view th,#projector-view td { padding:10px 6px; } #projector-view th { font-size:.78rem; } }
+
+    </style>
+</head>
+<body data-theme="light">
+
+    <div id="main-view">
+        <header>
+            <div>
+                <h1>🏆 Puntajes Trivia Pro</h1>
+                <p style="color: var(--text-muted)">Panel optimizado con textos expandibles en las respuestas del machete</p>
+            </div>
+            <div class="actions-menu">
+                <button class="btn btn-secondary" id="btn-install" hidden>📲 Instalar app</button>
+                <button class="btn btn-secondary" id="theme-toggle">🌓 Modo Oscuro</button>
+                <button class="btn btn-warning" id="btn-projector">📺 Modo Proyector</button>
+                <button class="btn btn-success" id="btn-export">📤 Exportar</button>
+                <button class="btn btn-secondary" onclick="document.getElementById('import-input').click()">📥 Importar</button>
+                <input type="file" id="import-input" accept=".json">
+                <button class="btn btn-danger" id="btn-reset">🔄 Nuevo Torneo</button>
+            </div>
+        </header>
+
+        <div class="grid-container">
+            <!-- COLUMNA IZQUIERDA: EQUIPOS -->
+            <div class="card">
+                <h2>👥 Gestión de Equipos</h2>
+                <hr style="margin: 15px 0; border: 0; border-top: 1px solid var(--border-color);">
+                
+                <div class="form-group">
+                    <label>Carga Masiva</label>
+                    <textarea id="bulk-teams" rows="3" placeholder="Ej: 1 - Los Toros 2 - Alpha 3 - Omega"></textarea>
+                    <button class="btn btn-primary" id="btn-bulk-add" style="width: 100%; margin-top: 8px;">⚡ Agregar Equipos</button>
+                </div>
+
+                <div class="form-group" style="margin-top: 20px;">
+                    <label>Agregar Equipo Individual</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="number" id="single-team-id" placeholder="N°" style="width: 70px;">
+                        <input type="text" id="single-team-name" placeholder="Nombre del Equipo">
+                        <button class="btn btn-success" id="btn-single-add"> + </button>
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <label>🔍 Buscar / Editar Equipos</label>
+                    <input type="text" id="search-team" placeholder="Filtrar por nombre...">
+                    <div class="team-manage-list" id="team-list-container"></div>
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA: PLANILLA -->
+            <div style="display: flex; flex-direction: column; gap: 25px;">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+                        <h2>📊 Planilla de Puntuación</h2>
+                        <span id="playing-indicator" class="btn btn-primary" style="padding: 5px 12px; font-size: 0.85rem; pointer-events: none;">Jugando Ronda 1</span>
+                    </div>
+
+                    <div class="round-selector" id="rounds-tabs-container"></div>
+
+                    <div class="table-responsive">
+                        <table id="matrix-table">
+                            <thead>
+                                <tr id="matrix-head"></tr>
+                                <tr id="matrix-machete-row" style="background-color: rgba(79, 70, 229, 0.05);"></tr>
+                            </thead>
+                            <tbody id="matrix-body"></tbody>
+                        </table>
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 0.85rem;">
+                        💡 <b>Machete Expandible:</b> Tocá cualquier cuadradito gris para escribir una respuesta larga, se agrandará solo. Dejá apoyado el dedo encima para leer la respuesta completa.<br>
+                        💡 <b>Ronda 7:</b> Por defecto está en <span style="background:var(--bg-color); border: 1px solid var(--border-color); padding:1px 4px; font-size:0.75rem;">×1</span> (Correcta: 5 | Incorrecta: 0). Al pasar a <span style="background:#f59e0b; color:#000; padding:1px 4px; border-radius:4px; font-size:0.75rem; font-weight:bold;">×2 apuesta</span> cambia a (Correcta: 10 | Incorrecta: -10).
+                    </p>
+                </div>
+
+                <!-- CLASIFICACIÓN GENERAL -->
+                <div class="card" id="leaderboard-card">
+                    <h2>📋 CLASIFICACIÓN GENERAL</h2>
+                    <div class="table-responsive" style="margin-top: 15px;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Pos</th>
+                                    <th>N°</th>
+                                    <th>Equipo</th>
+                                    <th>R1</th>
+                                    <th>R2</th>
+                                    <th>R3</th>
+                                    <th>R4</th>
+                                    <th>R5</th>
+                                    <th>R6</th>
+                                    <th>R7</th>
+                                    <th>Total General</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboard-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ESTADÍSTICAS -->
+                <div class="card">
+                    <h2>📈 Estadísticas Generales</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div>Total Equipos</div>
+                            <div class="stat-val" id="stat-total-teams">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div>Respuestas Correctas Totales</div>
+                            <div class="stat-val" id="stat-correct-answers">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div>Promedio General de Puntos</div>
+                            <div class="stat-val" id="stat-global-avg">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VISTA PROYECTOR -->
+    <div id="projector-view">
+        <div class="projector-header">
+            <h1 style="font-size: 3rem; color: #f59e0b;">🏆 CLASIFICACIÓN EN VIVO</h1>
+            <button class="btn btn-danger" id="btn-close-projector" style="font-size: 1.2rem; padding: 10px 25px;">❌ Salir</button>
+        </div>
+        <div class="projector-controls" aria-label="Controles de revelación">
+            <button class="btn btn-secondary" id="btn-projector-previous">⬅️ Anterior</button>
+            <span id="projector-progress" aria-live="polite">Aún no se revelaron posiciones</span>
+            <button class="btn btn-warning" id="btn-projector-next">Revelar posición ➡️</button>
+            <button class="btn btn-primary" id="btn-projector-all">🏆 Mostrar toda la tabla</button>
+        </div>
+        <table style="width: 100%;">
+            <thead>
+                <tr>
+                    <th style="width: 10%;">POS</th>
+                    <th style="width: 15%;">EQUIPO N°</th>
+                    <th style="text-align: left; padding-left: 40px;">NOMBRE DEL EQUIPO</th>
+                    <th style="width: 25%;">TOTAL GENERAL</th>
+                </tr>
+            </thead>
+            <tbody id="projector-leaderboard-body"></tbody>
+        </table>
+    </div>
+
+    <script>
+        let appState = {
+            theme: "light",
+            currentRound: 1,
+            teams: [],
+            macheteAnswers: {}
+        };
+
+        const TOTAL_ROUNDS = 7;
+        const QUESTIONS_PER_ROUND = 10;
+        let projectorRevealCount = 0;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadFromLocalStorage();
+            initTheme();
+            renderTabs();
+            renderMatrix();
+            renderLeaderboard();
+            renderTeamManagement();
+            setupEventListeners();
+        });
+
+        function saveToLocalStorage() {
+            localStorage.setItem("trivia_pro_fijo_state", JSON.stringify(appState));
+        }
+
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem("trivia_pro_fijo_state");
+            if (saved) {
+                try {
+                    appState = JSON.parse(saved);
+                    if (!appState.macheteAnswers) appState.macheteAnswers = {};
+                } catch (e) { console.error("Error cargando LocalStorage", e); }
+            }
+        }
+
+        function initTheme() {
+            document.body.setAttribute("data-theme", appState.theme);
+            document.getElementById("theme-toggle").textContent = appState.theme === "dark" ? "☀️ Modo Claro" : "🌓 Modo Oscuro";
+        }
+
+        function renderTabs() {
+            const container = document.getElementById("rounds-tabs-container");
+            container.innerHTML = "";
+            for (let i = 1; i <= TOTAL_ROUNDS; i++) {
+                const tab = document.createElement("div");
+                tab.className = `round-tab ${appState.currentRound === i ? 'active' : ''}`;
+                tab.innerText = `Ronda ${i}`;
+                tab.onclick = () => {
+                    appState.currentRound = i;
+                    document.getElementById("playing-indicator").innerText = `Jugando Ronda ${i}`;
+                    renderTabs();
+                    renderMatrix();
+                };
+                container.appendChild(tab);
+            }
+        }
+
+        function renderMatrix() {
+            const head = document.getElementById("matrix-head");
+            const macheteRow = document.getElementById("matrix-machete-row");
+            const body = document.getElementById("matrix-body");
+            const cr = appState.currentRound;
+            const roundKey = `r${cr}`;
+
+            if (!appState.macheteAnswers[roundKey]) {
+                appState.macheteAnswers[roundKey] = Array(QUESTIONS_PER_ROUND).fill("");
+            }
+
+            // 1. Cabecera
+            let headHtml = `<th class="team-row-header">Equipo</th>`;
+            for (let q = 1; q <= QUESTIONS_PER_ROUND; q++) {
+                headHtml += `<th>P${q}</th>`;
+            }
+            headHtml += `<th class="total-cell">Total R${cr}</th>`;
+            head.innerHTML = headHtml;
+
+            // 2. Fila Machete (Modificada con contenedores y títulos flotantes para textos largos)
+            let macheteHtml = `<td class="team-row-header" style="font-size:0.8rem; color:var(--primary-color); text-align:left;">✔ Rtas Correctas:</td>`;
+            for (let q = 0; q < QUESTIONS_PER_ROUND; q++) {
+                const currentText = appState.macheteAnswers[roundKey][q] || "";
+                macheteHtml += `
+                    <td>
+                        <div class="machete-cell-container">
+                            <input type="text" class="ans-machete-input" 
+                                   placeholder="P${q+1}" 
+                                   title="${currentText}"
+                                   value="${currentText}" 
+                                   oninput="updateMachete(${cr}, ${q}, this.value)">
+                        </div>
+                    </td>`;
+            }
+            macheteHtml += `<td style="background-color: var(--bg-color);"></td>`;
+            macheteRow.innerHTML = macheteHtml;
+
+            // 3. Cuerpo de la planilla
+            body.innerHTML = "";
+            if (appState.teams.length === 0) {
+                body.innerHTML = `<tr><td colspan="${QUESTIONS_PER_ROUND + 2}" style="padding:30px; text-align:center; color:var(--text-muted);">No hay equipos cargados todavía.</td></tr>`;
+                return;
+            }
+
+            appState.teams.forEach(team => {
+                const tr = document.createElement("tr");
+                
+                const tdName = document.createElement("td");
+                tdName.className = "team-row-header";
+                tdName.innerText = `${team.id} - ${team.name}`;
+                tr.appendChild(tdName);
+
+                if (!team.scores[roundKey]) {
+                    team.scores[roundKey] = Array(QUESTIONS_PER_ROUND).fill(0);
+                }
+                if (!team.multipliers) team.multipliers = {};
+                if (!team.multipliers[roundKey]) {
+                    team.multipliers[roundKey] = Array(QUESTIONS_PER_ROUND).fill(1);
+                }
+
+                let roundTotal = 0;
+
+                for (let q = 0; q < QUESTIONS_PER_ROUND; q++) {
+                    const tdCell = document.createElement("td");
+                    let stateVal = team.scores[roundKey][q] || 0;
+                    let multSetting = cr === 7 ? (team.multipliers[roundKey][q] || 1) : 1;
+                    
+                    let finalVal = 0;
+                    if (cr <= 6) {
+                        finalVal = stateVal;
+                    } else {
+                        if (multSetting === 1) {
+                            finalVal = stateVal === 1 ? 5 : 0;
+                        } else {
+                            finalVal = stateVal === 1 ? 10 : -10;
+                        }
+                    }
+
+                    roundTotal += finalVal;
+
+                    let cellText = finalVal > 0 ? `+${finalVal}` : `${finalVal}`;
+                    let cellContent = `<div>${cellText}</div>`;
+                    
+                    if (cr === 7) {
+                        cellContent += `
+                            <div class="btn-multiplier ${multSetting === 2 ? 'mult-2' : 'mult-1'}" 
+                                 onclick="toggleMultiplier(${team.id}, ${q}, event)">
+                                ${multSetting === 2 ? '×2 apuesta' : '×1'}
+                            </div>`;
+                    }
+
+                    tdCell.innerHTML = cellContent;
+                    
+                    let colorClass = "0";
+                    if (finalVal === 1 || finalVal === 5 || finalVal === 10) colorClass = "10";
+                    if (finalVal === -10) colorClass = "neg10";
+                    tdCell.className = `cell-interactive cell-${colorClass}`;
+                    
+                    tdCell.onclick = (e) => {
+                        if (e.target.classList.contains('btn-multiplier')) return;
+                        team.scores[roundKey][q] = stateVal === 0 ? 1 : 0;
+                        
+                        saveToLocalStorage();
+                        renderMatrix();
+                        renderLeaderboard();
+                    };
+
+                    tr.appendChild(tdCell);
+                }
+
+                const tdTotal = document.createElement("td");
+                tdTotal.className = "total-cell";
+                tdTotal.innerText = roundTotal;
+                tr.appendChild(tdTotal);
+
+                body.appendChild(tr);
+            });
+        }
+
+        window.updateMachete = function(round, questionIndex, value) {
+            const roundKey = `r${round}`;
+            appState.macheteAnswers[roundKey][questionIndex] = value;
+            
+            // Actualiza dinámicamente el título flotante nativo para que refleje el cambio al instante
+            const inputs = document.querySelectorAll("#matrix-machete-row input");
+            if(inputs[questionIndex]) {
+                inputs[questionIndex].setAttribute("title", value);
+            }
+            saveToLocalStorage();
+        };
+
+        window.toggleMultiplier = function(teamId, questionIndex, event) {
+            event.stopPropagation();
+            const team = appState.teams.find(t => t.id === teamId);
+            if (!team) return;
+
+            const roundKey = r7;
+            let currentMult = team.multipliers[roundKey][questionIndex] || 1;
+            team.multipliers[roundKey][questionIndex] = currentMult === 1 ? 2 : 1;
+
+            saveToLocalStorage();
+            renderMatrix();
+            renderLeaderboard();
+        };
+
+        function calculateTeamTotals(team) {
+            let totals = { r1: 0, r2: 0, r3: 0, r4: 0, r5: 0, r6: 0, r7: 0, global: 0 };
+            for (let i = 1; i <= TOTAL_ROUNDS; i++) {
+                const key = `r${i}`;
+                if (team.scores[key]) {
+                    if (i <= 6) {
+                        totals[key] = team.scores[key].reduce((sum, val) => sum + val, 0);
+                    } else {
+                        let round7Sum = 0;
+                        let r7Scores = team.scores[key];
+                        let r7Mults = (team.multipliers && team.multipliers[key]) ? team.multipliers[key] : Array(QUESTIONS_PER_ROUND).fill(1);
+                        
+                        for (let q = 0; q < QUESTIONS_PER_ROUND; q++) {
+                            let stateVal = r7Scores[q] || 0;
+                            let multSetting = r7Mults[q] || 1;
+                            if (multSetting === 1) {
+                                round7Sum += (stateVal === 1 ? 5 : 0);
+                            } else {
+                                round7Sum += (stateVal === 1 ? 10 : -10);
+                            }
+                        }
+                        totals[key] = round7Sum;
+                    }
+                }
+                totals.global += totals[key];
+            }
+            return totals;
+        }
+
+        function renderLeaderboard() {
+            const body = document.getElementById("leaderboard-body");
+            const projBody = document.getElementById("projector-leaderboard-body");
+            
+            let calculatedTeams = appState.teams.map(team => {
+                return { ...team, totals: calculateTeamTotals(team) };
+            });
+
+            calculatedTeams.sort((a, b) => b.totals.global - a.totals.global);
+
+            let leaderboardHtml = "";
+            let projectorHtml = "";
+            let currentRank = 0;
+            let lastScore = null;
+            let teamsWithScoreCount = {};
+
+            calculatedTeams.forEach(t => {
+                teamsWithScoreCount[t.totals.global] = (teamsWithScoreCount[t.totals.global] || 0) + 1;
+            });
+
+            calculatedTeams.forEach((team, index) => {
+                if (team.totals.global !== lastScore) {
+                    currentRank = index + 1;
+                    lastScore = team.totals.global;
+                }
+
+                const isTie = teamsWithScoreCount[team.totals.global] > 1;
+                let rankDisplay = currentRank;
+                let rankClass = "";
+                if (currentRank === 1) { rankDisplay = "🥇"; rankClass = "rank-1"; }
+                else if (currentRank === 2) { rankDisplay = "🥈"; rankClass = "rank-2"; }
+                else if (currentRank === 3) { rankDisplay = "🥉"; rankClass = "rank-3"; }
+
+                const tieClass = isTie ? "tie-warning" : "";
+
+                leaderboardHtml += `
+                    <tr class="${rankClass}">
+                        <td class="${tieClass}">${rankDisplay} ${isTie ? '<small style="color:var(--warning-color);block">¡Empate!</small>' : ''}</td>
+                        <td>${team.id}</td>
+                        <td style="text-align:left; font-weight:600;">${team.name}</td>
+                        <td>${team.totals.r1}</td>
+                        <td>${team.totals.r2}</td>
+                        <td>${team.totals.r3}</td>
+                        <td>${team.totals.r4}</td>
+                        <td>${team.totals.r5}</td>
+                        <td>${team.totals.r6}</td>
+                        <td>${team.totals.r7}</td>
+                        <td class="total-cell" style="font-size:1.1rem; color:var(--primary-color);">${team.totals.global}</td>
+                    </tr>
+                `;
+
+                projectorHtml += `
+                    <tr class="${rankClass}">
+                        <td style="text-align:center;" class="${tieClass}">${rankDisplay}</td>
+                        <td style="text-align:center;">${team.id}</td>
+                        <td style="text-align:left; padding-left:40px;">${team.name} ${isTie ? '<span style="color:#f59e0b; font-size:1rem; margin-left:15px;">⚠️ Empate</span>' : ''}</td>
+                        <td style="text-align:center; font-weight:bold; color:#38bdf8; font-size:2.2rem;">${team.totals.global}</td>
+                    </tr>
+                `;
+            });
+
+            if (projectorRevealCount > calculatedTeams.length) projectorRevealCount = calculatedTeams.length;
+            const revealedTeams = projectorRevealCount === 0 ? [] : calculatedTeams.slice(calculatedTeams.length - projectorRevealCount);
+            projectorHtml = "";
+            revealedTeams.forEach(team => {
+                const rank = calculatedTeams.findIndex(t => t.id === team.id && t.name === team.name && t.totals.global === team.totals.global) + 1;
+                const ties = calculatedTeams.filter(t => t.totals.global === team.totals.global).length > 1;
+                const rankLabel = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : rank;
+                projectorHtml += `<tr><td style="text-align:center;">${rankLabel}</td><td style="text-align:center;">${team.id}</td><td style="text-align:left; padding-left:40px;">${team.name}${ties ? ' <span style="color:#f59e0b; font-size:1rem; margin-left:15px;">⚠️ Empate</span>' : ''}</td><td style="text-align:center; font-weight:bold; color:#38bdf8; font-size:2.2rem;">${team.totals.global}</td></tr>`;
+            });
+
+            if (calculatedTeams.length === 0) {
+                body.innerHTML = `<tr><td colspan="11" style="padding:20px; text-align:center; color:var(--text-muted);">Sin datos.</td></tr>`;
+                projBody.innerHTML = `<tr><td colspan="4" style="padding:40px; text-align:center;">Esperando equipos...</td></tr>`;
+            } else {
+                body.innerHTML = leaderboardHtml;
+                projBody.innerHTML = projectorHtml || `<tr><td colspan="4" style="padding:40px; text-align:center; color:#cbd5e1;">${calculatedTeams.length ? "La clasificación está lista. Revelá la última posición para comenzar." : "Esperando equipos..."}</td></tr>`;
+            }
+            updateProjectorControls(calculatedTeams.length);
+
+            renderGlobalStats(calculatedTeams);
+        }
+
+        function updateProjectorControls(teamCount) {
+            const progress = document.getElementById("projector-progress");
+            const previous = document.getElementById("btn-projector-previous");
+            const next = document.getElementById("btn-projector-next");
+            const all = document.getElementById("btn-projector-all");
+            if (!progress || !previous || !next || !all) return;
+            const count = Math.min(projectorRevealCount, teamCount);
+            progress.textContent = teamCount === 0 ? "Agregá equipos para comenzar" : count === 0 ? `${teamCount} posiciones por revelar` : count === teamCount ? "¡Clasificación completa!" : `Reveladas ${count} de ${teamCount} · sigue el puesto ${teamCount - count}`;
+            previous.disabled = count === 0;
+            next.disabled = count >= teamCount;
+            all.disabled = count >= teamCount || teamCount === 0;
+            next.textContent = count >= teamCount ? "✅ Todo revelado" : "Revelar posición ➡️";
+        }
+
+        function stepProjectorReveal(direction) {
+            projectorRevealCount = Math.max(0, Math.min(appState.teams.length, projectorRevealCount + direction));
+            renderLeaderboard();
+        }
+
+        function renderTeamManagement() {
+            const container = document.getElementById("team-list-container");
+            const filterText = document.getElementById("search-team").value.toLowerCase();
+            container.innerHTML = "";
+
+            let sortedById = [...appState.teams].sort((a,b) => a.id - b.id);
+
+            sortedById.forEach(team => {
+                if (filterText && !team.name.toLowerCase().includes(filterText) && !team.id.toString().includes(filterText)) {
+                    return;
+                }
+
+                const div = document.createElement("div");
+                div.className = "team-manage-item";
+                div.innerHTML = `
+                    <div style="display:flex; gap:5px; flex:1;">
+                        <input type="number" value="${team.id}" style="width:55px; padding:5px; text-align:center;" onchange="updateTeamInline(${team.id}, 'id', this.value)">
+                        <input type="text" value="${team.name}" style="padding:5px; flex:1;" onchange="updateTeamInline(${team.id}, 'name', this.value)">
+                    </div>
+                    <button class="btn btn-danger" style="padding:6px 12px; font-size:0.85rem;" onclick="deleteTeam(${team.id})">🗑️</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function renderGlobalStats(calculatedTeams) {
+            document.getElementById("stat-total-teams").innerText = calculatedTeams.length;
+            let totalCorrect = 0;
+            let sumGlobalPoints = 0;
+
+            calculatedTeams.forEach(t => {
+                sumGlobalPoints += t.totals.global;
+                for (let r = 1; r <= 7; r++) {
+                    if (t.scores[`r${r}`]) {
+                        totalCorrect += t.scores[`r${r}`].filter(v => v === 1).length;
+                    }
+                }
+            });
+
+            const avg = calculatedTeams.length > 0 ? (sumGlobalPoints / calculatedTeams.length).toFixed(1) : 0;
+            document.getElementById("stat-correct-answers").innerText = totalCorrect;
+            document.getElementById("stat-global-avg").innerText = avg;
+        }
+
+        window.updateTeamInline = function(originalId, field, value) {
+            const team = appState.teams.find(t => t.id === originalId);
+            if (!team) return;
+
+            if (field === 'id') {
+                const newId = parseInt(value);
+                if (isNaN(newId) || appState.teams.some(t => t.id === newId && t !== team)) {
+                    alert("ID inválido o duplicado.");
+                    renderTeamManagement();
+                    return;
+                }
+                team.id = newId;
+            } else if (field === 'name') {
+                if (!value.trim()) return;
+                team.name = value.trim();
+            }
+            saveToLocalStorage();
+            renderMatrix();
+            renderLeaderboard();
+        };
+
+        window.deleteTeam = function(id) {
+            const team = appState.teams.find(t => t.id === id);
+            if (team && confirm(`¿Eliminar permanentemente a "${team.name}"?`)) {
+                appState.teams = appState.teams.filter(t => t.id !== id);
+                saveToLocalStorage();
+                renderMatrix();
+                renderLeaderboard();
+                renderTeamManagement();
+            }
+        };
+
+        function setupEventListeners() {
+            document.getElementById("theme-toggle").addEventListener("click", () => {
+                appState.theme = appState.theme === "light" ? "dark" : "light";
+                initTheme();
+                saveToLocalStorage();
+            });
+
+            document.getElementById("btn-bulk-add").addEventListener("click", () => {
+                const rawText = document.getElementById("bulk-teams").value;
+                if (!rawText.trim()) return;
+
+                const matches = rawText.match(/(\d+)\s*-\s*([^0-9\-\n]+)/g);
+                if (!matches) {
+                    alert("Formato incorrecto. Usá: 1 - Nombre 2 - Nombre");
+                    return;
+                }
+
+                let addedCounter = 0;
+                matches.forEach(item => {
+                    const parts = item.split("-");
+                    const id = parseInt(parts[0].trim());
+                    const name = parts.slice(1).join("-").trim();
+
+                    if (!isNaN(id) && name && !appState.teams.some(t => t.id === id)) {
+                        appState.teams.push({
+                            id: id,
+                            name: name,
+                            scores: createEmptyScoresStructure(),
+                            multipliers: { r7: Array(QUESTIONS_PER_ROUND).fill(1) }
+                        });
+                        addedCounter++;
+                    }
+                });
+
+                document.getElementById("bulk-teams").value = "";
+                saveToLocalStorage();
+                renderMatrix();
+                renderLeaderboard();
+                renderTeamManagement();
+                alert(`Cargados ${addedCounter} equipos.`);
+            });
+
+            document.getElementById("btn-single-add").addEventListener("click", () => {
+                const idInput = document.getElementById("single-team-id");
+                const nameInput = document.getElementById("single-team-name");
+                const id = parseInt(idInput.value);
+                const name = nameInput.value.trim();
+
+                if (isNaN(id) || !name || appState.teams.some(t => t.id === id)) {
+                    alert("Datos inválidos o número ya asignado.");
+                    return;
+                }
+
+                appState.teams.push({
+                    id, 
+                    name, 
+                    scores: createEmptyScoresStructure(),
+                    multipliers: { r7: Array(QUESTIONS_PER_ROUND).fill(1) }
+                });
+                idInput.value = "";
+                nameInput.value = "";
+                saveToLocalStorage();
+                renderMatrix();
+                renderLeaderboard();
+                renderTeamManagement();
+            });
+
+            document.getElementById("search-team").addEventListener("input", renderTeamManagement);
+
+            document.getElementById("btn-projector-next").addEventListener("click", () => stepProjectorReveal(1));
+            document.getElementById("btn-projector-previous").addEventListener("click", () => stepProjectorReveal(-1));
+            document.getElementById("btn-projector-all").addEventListener("click", () => {
+                projectorRevealCount = appState.teams.length;
+                renderLeaderboard();
+            });
+            document.addEventListener("keydown", (event) => {
+                if (document.getElementById("projector-view").style.display !== "block") return;
+                if (event.key === "ArrowRight" || event.key === " ") { event.preventDefault(); stepProjectorReveal(1); }
+                if (event.key === "ArrowLeft") { event.preventDefault(); stepProjectorReveal(-1); }
+                if (event.key === "Escape") document.getElementById("btn-close-projector").click();
+            });
+
+            document.getElementById("btn-projector").addEventListener("click", () => {
+                projectorRevealCount = 0;
+                renderLeaderboard();
+                document.getElementById("projector-view").style.display = "block";
+                document.getElementById("main-view").style.display = "none";
+                if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+            });
+
+            document.getElementById("btn-close-projector").addEventListener("click", () => {
+                document.getElementById("projector-view").style.display = "none";
+                document.getElementById("main-view").style.display = "block";
+                if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+            });
+
+            document.getElementById("btn-export").addEventListener("click", () => {
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState, null, 2));
+                const downloadAnchor = document.createElement('a');
+                downloadAnchor.setAttribute("href", dataStr);
+                downloadAnchor.setAttribute("download", Trivia_Pro_Fijo.json);
+                document.body.appendChild(downloadAnchor);
+                downloadAnchor.click();
+                downloadAnchor.remove();
+            });
+
+            document.getElementById("import-input").addEventListener("change", (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    try {
+                        const imported = JSON.parse(evt.target.result);
+                        if (imported && Array.isArray(imported.teams)) {
+                            appState = imported;
+                            if (!appState.macheteAnswers) appState.macheteAnswers = {};
+                            saveToLocalStorage();
+                            initTheme();
+                            renderTabs();
+                            renderMatrix();
+                            renderLeaderboard();
+                            renderTeamManagement();
+                            alert("¡Importado correctamente!");
+                        }
+                    } catch (err) { alert("Error al importar."); }
+                };
+                reader.readAsText(file);
+            });
+
+            document.getElementById("btn-reset").addEventListener("click", () => {
+                if (confirm("¿Borrar todos los datos para un Nuevo Torneo?")) {
+                    appState.teams = [];
+                    appState.currentRound = 1;
+                    appState.macheteAnswers = {};
+                    saveToLocalStorage();
+                    renderTabs();
+                    renderMatrix();
+                    renderLeaderboard();
+                    renderTeamManagement();
+                }
+            });
+        }
+
+        document.getElementById("bulk-teams").value = "";
+        function createEmptyScoresStructure() {
+            let scores = {};
+            for (let i = 1; i <= TOTAL_ROUNDS; i++) {
+                scores[`r${i}`] = Array(QUESTIONS_PER_ROUND).fill(0);
+            }
+            return scores;
+        }
+        if ("serviceWorker" in navigator && location.protocol !== "file:") {
+            window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(err => console.warn("No se pudo activar el modo sin conexión", err)));
+        }
+        let installPromptEvent;
+        window.addEventListener("beforeinstallprompt", event => {
+            event.preventDefault(); installPromptEvent = event;
+            const installButton = document.getElementById("btn-install");
+            if (installButton) installButton.hidden = false;
+        });
+        document.addEventListener("DOMContentLoaded", () => {
+            const installButton = document.getElementById("btn-install");
+            if (installButton) installButton.addEventListener("click", async () => {
+                if (!installPromptEvent) return;
+                installPromptEvent.prompt(); await installPromptEvent.userChoice;
+                installPromptEvent = null; installButton.hidden = true;
+            });
+        });
+    </script>
+</body>
+</html>
+¡Diego! Ya tengo el código completo de Puntajes Trivia Pro Fijo. 🏆
+
+Veo que es una aplicación bastante completa para gestionar el torneo de Jugátela!.
+
+Tiene:
+
+Gestión individual y masiva de equipos.
+
+7 rondas con 10 preguntas cada una.
+
+Registro de respuestas correctas e incorrectas.
+
+Apuestas ×1 y ×2 en la ronda 7.
+
+Machete de respuestas correctas por pregunta.
+
+Clasificación general automática.
+
+Detección de empates.
+
+Estadísticas.
+
+Modo oscuro.
+
+Modo proyector.
+
+Importación y exportación JSON.
+
+Guardado automático en LocalStorage.
+
+Antes de modificar nada, quiero saber qué necesitás hacer con este código.
+
+¿Querés que lo revise para detectar errores, que incorporemos mejoras o que trabajemos sobre el diseño y la funcionalidad?
+
+Podemos conservar todo lo que ya funciona y modificar únicamente lo que necesites.
+
+
+
+
+
+
+
+
