@@ -368,6 +368,8 @@
             .grid-container { grid-template-columns: minmax(240px, min(28vw, 320px)) minmax(0, 1fr); }
             .grid-container > * { min-width: 0; }
             .table-responsive { min-width: 0; overflow-x: hidden; }
+            .round-selector { overflow-x: hidden; flex-wrap: nowrap; gap: 6px; }
+            .round-selector .round-tab { flex: 1 1 0; min-width: 0; padding: 10px 5px; text-align: center; font-size: clamp(.66rem, .78vw, .9rem); }
             #matrix-table { table-layout: fixed; }
             #matrix-table .team-row-header { width: 118px; min-width: 0; max-width: 118px; padding-left: 8px; padding-right: 6px; overflow-wrap: anywhere; }
             #matrix-table th:not(.team-row-header), #matrix-table td:not(.team-row-header) { min-width: 0; padding: 8px 2px; font-size: clamp(.7rem, .82vw, .9rem); }
